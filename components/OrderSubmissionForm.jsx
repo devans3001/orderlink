@@ -93,7 +93,7 @@ const OrderSubmissionForm = ({ onSubmitOrder }) => {
   );
 
   return (
-    <div className="bg-white rounded-lg shadow-md p-6">
+    <div className="bg-white rounded-lg shadow-md p-6" >
       <h2 className="text-2xl font-bold text-gray-800 mb-6 flex items-center">
         <Icon name="Plus" className="mr-2 text-blue-600" />
         Submit New Order

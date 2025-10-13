@@ -2,6 +2,7 @@
 
 import Icon from '@/components/AppIcon';
 import { Button } from '@/components/ui/button';
+import { format, formatDistanceToNow } from 'date-fns';
 import React from 'react';
 
 const OrderCard = ({ 
@@ -13,8 +14,7 @@ const OrderCard = ({
     switch (status) {
       case 'pending':
         return 'bg-blue-100 text-blue-800 border-blue-200';
-      case 'in-progress':
-        return 'bg-yellow-100 text-yellow-800 border-yellow-200';
+    
       case 'done':
         return 'bg-green-100 text-green-800 border-green-200';
       default:
@@ -26,8 +26,6 @@ const OrderCard = ({
     switch (itemType?.toLowerCase()) {
       case 'pizza':
         return 'Pizza';
-      case 'burger':
-        return 'Beef';
       case 'shawarma':
         return 'Sandwich';
       case 'cake':
@@ -97,9 +95,7 @@ const OrderCard = ({
         </div>
         
         <div className="flex items-center space-x-2">
-          {order?.priority === 'high' && (
-            <Icon name="AlertTriangle" size={16} className="text-warning" />
-          )}
+         
           <span className={`px-2 py-1 text-xs font-medium rounded-full border ${getStatusColor(order?.status)}`}>
             {order?.status?.replace('-', ' ')?.toUpperCase()}
           </span>
@@ -122,9 +118,10 @@ const OrderCard = ({
         )}
         
         <div className="flex items-center justify-between text-xs text-muted-foreground">
-          <span>Created: {new Date(order.createdAt)?.toLocaleTimeString()}</span>
+          <span>Created:
+    {format(new Date(order.createdAt), 'MMM dd, yyyy - HH:mm')}</span>
           <span className={isOverdue(order?.createdAt, order?.status) ? 'text-error font-medium' : ''}>
-            {getElapsedTime(order?.createdAt)} ago
+          {formatDistanceToNow(new Date(order?.createdAt), { addSuffix: true })}
           </span>
         </div>
       </div>
@@ -136,25 +133,14 @@ const OrderCard = ({
             size="sm"
             iconName="Play"
             iconPosition="left"
-            onClick={() => onStatusUpdate(order?.id, 'in-progress')}
+            onClick={() => onStatusUpdate(order?.id, 'done')}
             className="flex-1"
           >
             Start (S)
           </Button>
         )}
         
-        {order?.status === 'in-progress' && (
-          <Button
-            variant="success"
-            size="sm"
-            iconName="Check"
-            iconPosition="left"
-            onClick={() => onStatusUpdate(order?.id, 'done')}
-            className="flex-1"
-          >
-            Done (D)
-          </Button>
-        )}
+       
         
         {order?.status === 'done' && (
           <div className="flex-1 flex items-center justify-center py-2 text-sm text-success font-medium">

@@ -2,23 +2,51 @@
 
 import Icon from '@/components/AppIcon'
 import { ScrollArea } from '@/components/ui/scroll-area'
-import { getItemColor, getItemIcon, getStatusColor, truncateWords } from '@/lib/helper'
-import React from 'react'
+import { getDateRange, getItemColor, getItemIcon, getStatusColor, truncateWords } from '@/lib/helper'
+import { formatDistanceToNow, isWithinInterval } from 'date-fns'
+import React, { useMemo, useState } from 'react'
+import FilterRecentOrder from './FilterRecentOrder'
 
 {/* Recent Orders Sidebar */ }
 function RecentOrder({ submittedOrders = [] }) {
+
+    const [filter,setFilter] = useState('today')
+
+    // Filter orders based on selected time range
+    const filteredOrders = useMemo(() => {
+        const dateRange = getDateRange(filter);
+        
+        if (!dateRange.start) {
+            return submittedOrders; // Return all orders for 'all' filter
+        }
+
+        return submittedOrders.filter(order => {
+            const orderDate = new Date(order.createdAt || order.orderDate);
+            return isWithinInterval(orderDate, { 
+                start: dateRange.start, 
+                end: dateRange.end 
+            });
+        }).sort((a, b) => {
+            return new Date(b.createdAt || b.orderDate) - new Date(a.createdAt || a.orderDate);
+        });;
+    }, [submittedOrders, filter]);
+
     return (
         <div className="w-90">
             <div className="bg-white rounded-lg shadow-md p-6">
                 <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-lg font-medium text-gray-900">Recent Orders</h3>
+                    <h3 className="text-lg font-medium text-gray-900 flex gap-1">Recent Orders 
+
                     <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
-                        {submittedOrders?.length} orders
+                        {filteredOrders?.length}
                     </span>
+                    </h3>
+
+                  <FilterRecentOrder setFilter={setFilter}/>
                 </div>
 
 
-                {submittedOrders?.length === 0 ? (
+                {filteredOrders?.length === 0 ? (
                     <div className="text-center py-8">
                         <Icon name="Package" className="h-12 w-12 text-gray-300 mx-auto mb-3" />
                         <p className="text-sm text-gray-500">No orders submitted yet</p>
@@ -27,7 +55,7 @@ function RecentOrder({ submittedOrders = [] }) {
                 ) : (
                     <ScrollArea className={`h-[425px] p-4`}>
                         <div className="space-y-3">
-                            {submittedOrders?.slice(0, 10)?.map((order) => (
+                            {filteredOrders?.map((order) => (
                                 <div
                                     key={order?.id}
                                     className="border border-gray-200 rounded-lg p-3 hover:shadow-sm transition-shadow"
@@ -39,7 +67,7 @@ function RecentOrder({ submittedOrders = [] }) {
                                             </div>
                                             <div className=" flex-1">
                                                 <p className="text-sm font-medium text-gray-900 capitalize">
-                                                    {order?.itemType}
+                                                    {order?.itemName}
                                                 </p>
                                                 <p className="text-xs text-gray-500">Qty: {order?.quantity}</p>
                                                 {order?.notes && (
@@ -55,7 +83,7 @@ function RecentOrder({ submittedOrders = [] }) {
                                                 {order?.status}
                                             </span>
                                             <p className="text-xs text-gray-400">
-                                                {new Date(order?.submittedAt)?.toLocaleDateString()}
+                                            {formatDistanceToNow(new Date(order?.createdAt), { addSuffix: true })} 
                                             </p>
                                         </div>
                                     </div>

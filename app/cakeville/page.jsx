@@ -8,28 +8,18 @@ import { arr } from '@/lib/data';
 
 
 const CakeVilleRequestDashboard = () => {
-  const [submittedOrders, setSubmittedOrders] = useState([]);
-
-
-  
-  // Load submitted orders from localStorage
-  useEffect(() => {
-    const savedOrders = localStorage.getItem('submittedOrders');
-    if (savedOrders) {
-      setSubmittedOrders(JSON.parse(savedOrders));
-    }
-  }, []);
+  const [submittedOrders, setSubmittedOrders] = useState([...arr]);
 
   const handleOrderSubmission = (orderData) => {
     // Simulate API call
 
     const newOrder = {
       ...orderData,
-      submittedAt: new Date(),
-      status: 'submitted'
+      // createdAt: new Date(),
+      // status: 'submitted'
     };
 
-
+    setSubmittedOrders(prev=>([...prev,newOrder]))
     console.log(newOrder);
   };
 
@@ -68,7 +58,7 @@ const CakeVilleRequestDashboard = () => {
             <OrderSubmissionForm onSubmitOrder={handleOrderSubmission} />
           </div>
 
-          <RecentOrder submittedOrders={[...arr]} />
+          <RecentOrder submittedOrders={submittedOrders} />
         </div>
 
         {/* Help Card */}

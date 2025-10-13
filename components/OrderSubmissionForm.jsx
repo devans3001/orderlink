@@ -33,38 +33,39 @@ const OrderSubmissionForm = ({ onSubmitOrder }) => {
     try {
       // Validate if category is selected
       if (!data.selectedItem) {
-        toast.error('Please select a category',{className:"bg-red-500"});
+        toast.error('Please select a category ❌',{className:"bg-red-500 "});
         return;
       }
   
       // Validate if item type is selected
       if (!data.itemType) {
-        toast.error(`Please select a ${itemCategories[data.selectedItem]?.name} type`);
+        toast.error(`Please select a ${itemCategories[data.selectedItem]?.name} type ❌`);
         return;
       }
   
       // Validate quantity
       if (!data.quantity || data.quantity < 1 || data.quantity > 50) {
-        toast.error('Quantity must be between 1 and 50');
+        toast.error('Quantity must be between 1 and 50 ❌');
         return;
       }
   
       const orderData = {
         id: `ORD-${Date.now()}`,
-        itemCategory: data.selectedItem,
         itemType: data.itemType,
+        itemName: data.selectedItem,
         quantity: data.quantity,
         notes: data.notes.trim(),
         status: 'pending',
         createdAt: new Date(),
-        estimatedTime: Math.floor(Math.random() * 30) + 15
       };
   
       console.log(orderData);
-      // await onSubmitOrder(orderData);
+
+      // handle order submission
+       onSubmitOrder(orderData);
       reset();
       localStorage.removeItem('orderDraft');
-      toast.success('Order submitted successfully!');
+      toast.success('Order submitted successfully! ✅');
     } catch (error) {
       console.error('Error submitting order:', error);
       toast.error('Failed to submit order');

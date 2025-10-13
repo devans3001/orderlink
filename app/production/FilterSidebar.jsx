@@ -1,6 +1,7 @@
 import Icon from '@/components/AppIcon';
 import { Button } from '@/components/ui/button';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { ChevronLeft, ChevronRight, PanelLeftClose, PanelRightClose } from 'lucide-react';
 import React from 'react';
 
 const FilterSidebar = ({ 
@@ -21,16 +22,16 @@ const FilterSidebar = ({
     { value: 'pizza', label: 'Pizza', icon: 'Pizza' },
     { value: 'shawarma', label: 'Shawarma', icon: 'Sandwich' },
     { value: 'cake', label: 'Cake', icon: 'Cake' },
-    { value: 'burger', label: 'Burger', icon: 'Beef' }
+    { value: 'sandwich', label: 'Sandwich', icon: 'Beef' }
   ];
 
   const timeRangeFilters = [
       { value: 'all', label: 'All Time' },
     { value: 'today', label: 'Today' },
     { value: 'yesterday', label: 'Yesterday' },
-    { value: 'this-week', label: 'This Week' },
-    { value: 'last-hour', label: 'Last Hour' },
-    { value: 'last-30min', label: 'Last 30 min' },
+    // { value: 'this-week', label: 'This Week' },
+    // { value: 'last-hour', label: 'Last Hour' },
+    // { value: 'last-30min', label: 'Last 30 min' },
   ];
 
   return (
@@ -47,13 +48,15 @@ const FilterSidebar = ({
             variant="ghost"
             size="icon"
             onClick={onToggleCollapse}
-            className="ml-auto"
+            className=""
           >
-            {isCollapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
+            {isCollapsed ? <PanelRightClose size={16} /> : <PanelLeftClose size={16} />}
           </Button>
         </div>
 
         {!isCollapsed && (
+          <ScrollArea className="h-[calc(100dvh-200px)]">
+
           <div className="flex-1 overflow-y-auto p-4 space-y-6">
           
 
@@ -133,7 +136,7 @@ const FilterSidebar = ({
                 onClick={() => {
                   onFilterChange('status', 'all');
                   onFilterChange('itemType', 'all');
-                  onFilterChange('timeRange', 'today'); // Reset to today instead of all
+                  onFilterChange('timeRange', 'all'); // Reset to today instead of all
                 }}
                 className="w-full flex items-center gap-2"
               >
@@ -142,6 +145,8 @@ const FilterSidebar = ({
               </Button>
             </div>
           </div>
+          </ScrollArea>
+
         )}
 
         {/* Collapsed State Icons */}

@@ -5,12 +5,16 @@ import Link from 'next/link';
 import React, { useState, useEffect } from 'react';
 import RecentOrder from './RecentOrder';
 import { arr } from '@/lib/data';
+import { useAddOrder } from '@/lib/useOrder';
+import { toast } from 'sonner';
 
 
 const CakeVilleRequestDashboard = () => {
-  const [submittedOrders, setSubmittedOrders] = useState([...arr]);
+  // const [submittedOrders, setSubmittedOrders] = useS tate([...arr]);
 
-  const handleOrderSubmission = (orderData) => {
+  const { mutate, isPending } = useAddOrder();
+
+  const handleOrderSubmission = (orderData,fn) => {
     // Simulate API call
 
     const newOrder = {
@@ -19,8 +23,11 @@ const CakeVilleRequestDashboard = () => {
       // status: 'submitted'
     };
 
-    setSubmittedOrders(prev=>([...prev,newOrder]))
-    console.log(newOrder);
+    mutate(orderData,{onSuccess:()=>{
+      toast.success('Order submitted successfully! ✅');
+      fn()
+    }})
+
   };
 
 
@@ -55,10 +62,10 @@ const CakeVilleRequestDashboard = () => {
         <div className="flex flex-col md:flex-row gap-8">
           {/* Order Submission Form */}
           <div className="flex-1">
-            <OrderSubmissionForm onSubmitOrder={handleOrderSubmission} />
+            <OrderSubmissionForm onSubmitOrder={handleOrderSubmission} isPending={isPending}/>
           </div>
 
-          <RecentOrder submittedOrders={submittedOrders} />
+          <RecentOrder />
         </div>
 
         {/* Help Card */}

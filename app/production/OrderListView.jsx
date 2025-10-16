@@ -7,7 +7,6 @@ import Modal from './Modal';
 
 const OrderListView = ({
   orders,
-  onStatusUpdate,
   selectedOrders,
 }) => {
   const getStatusColor = (status) => {
@@ -49,6 +48,8 @@ const OrderListView = ({
       return `${Math.floor(diffInMinutes / 1440)}d`;
     }
   };
+
+
 
 
   return (
@@ -119,7 +120,7 @@ const OrderListView = ({
 
             <div className="col-span-1 flex items-center space-x-1">
               {order?.status === 'pending' && (
-                <Modal order={order} onStatusUpdate={onStatusUpdate}/>
+                <Modal order={order}/>
 
               )}
 

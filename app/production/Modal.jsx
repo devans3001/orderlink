@@ -13,10 +13,15 @@ import {
     DialogTitle,
     DialogTrigger,
 } from "@/components/ui/dialog"
+import { useUpdateOrder } from '@/lib/useOrder'
+import { ClipLoader } from 'react-spinners'
+import { toast } from 'sonner'
 
-function Modal({order,onStatusUpdate}) {
+function Modal({order}) {
 
     const {id,quantity:qty,itemName,notes} = order
+
+    const {mutate,isPending} = useUpdateOrder()
     return (
         <Dialog>
             <DialogTrigger asChild>
@@ -40,7 +45,9 @@ function Modal({order,onStatusUpdate}) {
                     <DialogClose asChild>
                         <Button variant="outline">Cancel</Button>
                     </DialogClose>
-                    <Button type="submit" onClick={() => onStatusUpdate(order?.id, 'done')}>Produced</Button>
+                    <Button type="submit" disabled={isPending} onClick={() => mutate(id,{onSuccess:()=>toast.success("Approved")})}>
+{isPending ? <ClipLoader size={14}/>: "Produced"}
+                    </Button>
                 </DialogFooter>
             </DialogContent>
         </Dialog>

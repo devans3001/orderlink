@@ -9,10 +9,17 @@ import AudioNotificationControls from './AudioNotificationControls';
 import { proArr } from '@/lib/data';
 import Head from 'next/head';
 import { endOfDay, startOfDay, subDays } from 'date-fns';
+import { useOrder } from '@/lib/useOrder';
+import OrderListSkeleton from './OrderListSkeleton';
+import { OrderCardSkeleton } from './OrderCardSkeleton';
 
 const ProductionManagementDashboard = () => {
+
+
+    const { data: orders, isLoading } = useOrder()
+    // console.log(data,"data")
     // Mock data for orders
-    const [orders, setOrders] = useState([...proArr]);
+    // const [orders, setOrders] = useState([...proArr]);
 
     // State management
     const [viewMode, setViewMode] = useState('list'); // 'grid' or 'list'
@@ -95,11 +102,9 @@ const ProductionManagementDashboard = () => {
         if (searchQuery) {
             const lower = searchQuery.toLowerCase();
             const itemName = (order.itemName || '').toLowerCase();
-            const id = (order.id || '').toLowerCase();
             const notes = (order.notes || '').toLowerCase();
             if (
                 !itemName.includes(lower) &&
-                !id.includes(lower) &&
                 !notes.includes(lower)
             ) {
                 return false;
@@ -109,8 +114,8 @@ const ProductionManagementDashboard = () => {
         return true;
     });
 
-    console.log(filteredOrders, "filteredOrders")
-   
+    // console.log(filteredOrders, "filteredOrders")
+
 
     // Calculate order counts
     const orderCounts = {
@@ -118,7 +123,7 @@ const ProductionManagementDashboard = () => {
         pending: orders?.filter(o => o?.status === 'pending')?.length,
         // inProgress: orders?.filter(o => o?.status === 'in-progress')?.length,
         done: orders?.filter(o => o?.status === 'done')?.length,
-      
+
     };
 
     // Pagination
@@ -127,16 +132,7 @@ const ProductionManagementDashboard = () => {
     const currentOrders = filteredOrders?.slice(indexOfFirstOrder, indexOfLastOrder);
     const totalPages = Math.ceil(filteredOrders?.length / ordersPerPage);
 
-    // Event handlers
-    const handleStatusUpdate = useCallback((orderId, newStatus) => {
-        setOrders(prevOrders =>
-            prevOrders?.map(order =>
-                order?.id === orderId
-                    ? { ...order, status: newStatus, updatedAt: new Date() }
-                    : order
-            )
-        );
-    }, []);
+   
 
     const handleOrderSelect = useCallback((orderId, isSelected) => {
         setSelectedOrders(prev => {
@@ -326,21 +322,33 @@ const ProductionManagementDashboard = () => {
                                     <>
                                         {viewMode === 'grid' ? (
                                             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                                                {currentOrders?.map((order) => (
-                                                    <OrderCard
-                                                        key={order?.id}
-                                                        order={order}
-                                                        onStatusUpdate={handleStatusUpdate}
-                                                    />
-                                                ))}
-                                            </div>
+                                            {isLoading ? (
+                                              // Show 5 skeleton cards while loading
+                                              [...Array(5)].map((_, index) => (
+                                                <OrderCardSkeleton key={index} />
+                                              ))
+                                            ) : (
+                                              // Show actual orders when not loading
+                                              currentOrders?.map((order) => (
+                                                <OrderCard
+                                                  key={order?.id}
+                                                  order={order}
+                                                  onStatusUpdate={handleStatusUpdate}
+                                                />
+                                              ))
+                                            )}
+                                          </div>
                                         ) : (
-                                            <OrderListView
-                                                orders={currentOrders}
-                                                onStatusUpdate={handleStatusUpdate}
-                                                onSelect={handleOrderSelect}
-                                                selectedOrders={selectedOrders}
-                                            />
+                                            <>
+                                                {isLoading ? (
+                                                    <OrderListSkeleton />
+                                                ) : (
+                                                    <OrderListView
+                                                        orders={currentOrders}
+                                                        selectedOrders={selectedOrders}
+                                                    />
+                                                )}
+                                            </>
                                         )}
 
                                         {/* Pagination */}

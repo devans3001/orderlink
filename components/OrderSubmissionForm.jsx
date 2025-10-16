@@ -5,8 +5,9 @@ import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { toast } from 'sonner';
 import { itemCategories } from '@/lib/data';
+import { ClipLoader } from 'react-spinners';
 
-const OrderSubmissionForm = ({ onSubmitOrder }) => {
+const OrderSubmissionForm = ({ onSubmitOrder,isPending }) => {
   const {
     register,
     handleSubmit,
@@ -30,6 +31,8 @@ const OrderSubmissionForm = ({ onSubmitOrder }) => {
   
 
   const onSubmit = async (data) => {
+
+    // console.log(data,"data")
     try {
       // Validate if category is selected
       if (!data.selectedItem) {
@@ -50,22 +53,21 @@ const OrderSubmissionForm = ({ onSubmitOrder }) => {
       }
   
       const orderData = {
-        id: `ORD-${Date.now()}`,
-        itemType: data.itemType,
-        itemName: data.selectedItem,
+        itemType: data.selectedItem,
+        itemName: data.itemType,
         quantity: data.quantity,
         notes: data.notes.trim(),
         status: 'pending',
         createdAt: new Date(),
       };
   
-      console.log(orderData);
+      // console.log(orderData);
 
       // handle order submission
-       onSubmitOrder(orderData);
-      reset();
-      localStorage.removeItem('orderDraft');
-      toast.success('Order submitted successfully! ✅');
+       onSubmitOrder(orderData,reset);
+      // reset();
+      // localStorage.removeItem('orderDraft');
+     
     } catch (error) {
       console.error('Error submitting order:', error);
       toast.error('Failed to submit order');
@@ -141,9 +143,9 @@ const OrderSubmissionForm = ({ onSubmitOrder }) => {
                 <button
                   key={type.id}
                   type="button"
-                  onClick={() => setValue('itemType', type.id)}
+                  onClick={() => setValue('itemType', type.name)}
                   className={`p-3 rounded-lg border-2 transition-all duration-200 ${
-                    watch('itemType') === type.id
+                    watch('itemType') === type.name
                       ? 'bg-blue-100 text-blue-700 border-blue-300 shadow-md'
                       : 'border-gray-200 hover:border-gray-300 hover:shadow-sm'
                   }`}
@@ -232,20 +234,10 @@ const OrderSubmissionForm = ({ onSubmitOrder }) => {
           </button>
           <Button
             type="submit"
-            disabled={isSubmitting}
+            disabled={isPending || isSubmitting}
             className="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center"
           >
-            {isSubmitting ? (
-              <>
-                <Icon name="Loader2" className="w-4 h-4 mr-2 animate-spin" />
-                Submitting...
-              </>
-            ) : (
-              <>
-                <Icon name="Send" className="w-4 h-4 mr-2" />
-                Submit Order
-              </>
-            )}
+            {isPending ? <ClipLoader size={16} /> : "Submit"}
           </Button>
         </div>
       </form>

@@ -89,7 +89,7 @@ const OrderCard = ({
             </div>
             <div>
               <h3 className="font-medium text-foreground">{order?.itemName}</h3>
-              <p className="text-sm text-muted-foreground">#{order?.id?.slice(-6)}</p>
+              {/* <p className="text-sm text-muted-foreground">#{order?.id?.slice(-6)}</p> */}
             </div>
           </div>
         </div>
